@@ -10,6 +10,8 @@ cursor-style = block
 cursor-style-blink = true
 minimum-contrast = 1.1
 mouse-hide-while-typing = true
+# macOS: Option sends Alt so <A-j>/<A-k> in nvim and M- bindings in tmux work
+macos-option-as-alt = true
 window-padding-balance = true
 window-save-state = always
 # Keep terminal colors consistent over SSH/tmux; display-p3 can make themes look oversaturated/off.
