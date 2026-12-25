@@ -21,7 +21,8 @@ php_build_libs() {
     brew)
       pkg_install autoconf bison re2c pkgconf \
         libxml2 openssl@3 icu4c zlib libzip oniguruma \
-        freetype jpeg libpng webp gmp libsodium readline bzip2 libpq
+        freetype jpeg libpng webp gmp libsodium readline bzip2 libpq \
+        sqlite curl libiconv gd gettext
       ;;
     pacman)
       pkg_install base-devel autoconf bison re2c pkgconf \
@@ -29,6 +30,23 @@ php_build_libs() {
         freetype2 libwebp gmp libsodium readline bzip2 sqlite zlib postgresql-libs
       ;;
   esac
+}
+
+# On macOS, Homebrew keeps several PHP build libraries keg-only, so they aren't
+# linked into /opt/homebrew/{bin,lib/pkgconfig}. Expose them for vfox-php's
+# ./configure during mise install and upgrade.
+php_build_env() {
+  [ "$DOT_PKG" = brew ] || return 0
+  local prefix pkg pkgconfig=""
+  prefix="$(brew --prefix 2>/dev/null || true)"
+  [ -n "$prefix" ] || return 0
+
+  [ -d "$prefix/opt/bison/bin" ] && export PATH="$prefix/opt/bison/bin:$PATH"
+  for pkg in libxml2 openssl@3 icu4c zlib readline bzip2 libpq sqlite curl libiconv gettext; do
+    [ -d "$prefix/opt/$pkg/lib/pkgconfig" ] \
+      && pkgconfig="${pkgconfig:+$pkgconfig:}$prefix/opt/$pkg/lib/pkgconfig"
+  done
+  [ -n "$pkgconfig" ] && export PKG_CONFIG_PATH="$pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 }
 
 install() {
@@ -65,6 +83,7 @@ configure() {
   fi
 
   log_info "installing tools..."
+  php_build_env
   mise install --yes
 }
 
@@ -72,6 +91,7 @@ upgrade() {
   log_info "updating mise..."
   mise self-update --yes
   log_info "upgrading tools..."
+  php_build_env
   mise upgrade --yes
 }
 
@@ -124,7 +144,7 @@ cleanup_old() {
 
   case "$DOT_PKG" in
     brew)
-      candidates="awscli bat btop composer diff-so-fancy dive doctl duf fd fzf gh go gum helm
+      candidates="awscli bat composer diff-so-fancy dive doctl duf fd fzf gh go gum helm
         jq just k9s kind kubernetes-cli kustomize lazygit minikube mkcert neovim node nvm
         ripgrep tree-sitter uv yq zoxide"
       ;;
