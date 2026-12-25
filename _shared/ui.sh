@@ -42,7 +42,7 @@ export UI_COLOR UI_ASK UI_GUM UI_WIDTH \
 # ━━ tmux ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 log_header() {
   local rule="" n=$((UI_WIDTH - ${#1} - 4))
-  while [ "$n" -gt 0 ]; do rule="$rule━"; n=$((n - 1)); done
+  while [ "$n" -gt 0 ]; do rule="${rule}━"; n=$((n - 1)); done
   printf '\n%s━━ %s %s%s\n' "$UI_BLUE" "$1" "$rule" "$UI_OFF"
 }
 
