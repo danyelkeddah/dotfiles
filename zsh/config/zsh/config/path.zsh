@@ -1,9 +1,14 @@
-# Note: /opt/homebrew/bin and /opt/homebrew/sbin are added automatically
-# by macOS via /usr/libexec/path_helper (reads from /etc/paths.d/)
+# Deduplicate PATH entries automatically in zsh
+typeset -U path PATH
 
-# Ensure Homebrew system paths are available (Intel Mac locations)
-[ -d "/usr/local/sbin" ] && export PATH=/usr/local/sbin:$PATH
-[ -d "/usr/local/bin" ] && export PATH=/usr/local/bin:$PATH
+# Homebrew — prepend so Homebrew tools shadow macOS system binaries in /bin and /usr/bin
+# (/etc/paths.d/homebrew via path_helper appends at the end, after /bin)
+if [ -x "/opt/homebrew/bin/brew" ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+else
+  [ -d "/usr/local/sbin" ] && export PATH="/usr/local/sbin:$PATH"
+  [ -d "/usr/local/bin" ] && export PATH="/usr/local/bin:$PATH"
+fi
 
 # PHP Composer — globally installed packages (e.g. phpstan, laravel installer)
 [ -d "$HOME/.composer/vendor/bin" ] && export PATH=$HOME/.composer/vendor/bin:$PATH
