@@ -1,26 +1,46 @@
 -- Sessionizer: pick a project and go to its session, creating it on first use.
 -- Projects are ~/dev/<org>/<project>, plus the directories in `extra`.
+--
+-- Everything here goes through the focused terminal and its server, never
+-- through this machine directly, so on a remote session it lists that
+-- machine's projects and creates the session there.
 
-local home = os.getenv('HOME')
-local extra = { home .. '/.dotfiles', home .. '/brain' }
+local extra = { '~/.dotfiles', '~/brain' }
 
--- Each project as { path, label }.
-local function projects()
-    local argv = { 'find', home .. '/dev', '-mindepth', '2', '-maxdepth', '2', '-type', 'd' }
-    local found, list = rex.exec(argv), {}
-    for path in found.stdout:gmatch('[^\n]+') do
-        -- the label keeps the org, because two orgs can have a project of the same name
-        list[#list + 1] = { path = path, label = path:sub(#home + 6) }
+-- A directory as the focused terminal's machine sees it: its absolute path and subdirectory names.
+local function list(path)
+    local dir = rex.block.call('com.superlogical.terminal', 'list_dir', { path = path })
+    if not dir or dir.status ~= 'ok' then
+        return nil, {}
     end
-    table.sort(list, function(a, b)
-        return a.label < b.label
-    end)
-    for _, path in ipairs(extra) do
-        if rex.exec({ 'test', '-d', path }).ok then
-            list[#list + 1] = { path = path, label = path:match('[^/]+$') }
+    local names = {}
+    for _, entry in ipairs(dir.entries) do
+        if entry.name:sub(1, 1) ~= '.' then
+            names[#names + 1] = entry.name
         end
     end
-    return list
+    table.sort(names)
+    return dir.path, names
+end
+
+-- Each project as { id = path, title = label }, which is what the picker takes.
+local function projects()
+    local items = {}
+    local dev, orgs = list('~/dev')
+    for _, org in ipairs(orgs) do
+        local _, names = list(dev .. '/' .. org)
+        for _, name in ipairs(names) do
+            -- the label keeps the org, because two orgs can have a project of the same name
+            items[#items + 1] = { id = dev .. '/' .. org .. '/' .. name, title = org .. '/' .. name }
+        end
+    end
+    for _, dir in ipairs(extra) do
+        local path = list(dir)
+        if path then
+            items[#items + 1] = { id = path, title = path:match('[^/]+$') }
+        end
+    end
+    return items
 end
 
 -- The ID of the session with this label, created with a shell in `cwd` if there is none.
@@ -41,10 +61,9 @@ rex.action({
     name = 'project',
     title = 'Open Project…',
     run = function()
-        local items, labels = {}, {}
-        for _, project in ipairs(projects()) do
-            items[#items + 1] = { id = project.path, title = project.label }
-            labels[project.path] = project.label
+        local items, labels = projects(), {}
+        for _, item in ipairs(items) do
+            labels[item.id] = item.title
         end
         local path = rex.ui.pick({ title = 'Open project', items = items })
         if not path then
