@@ -38,7 +38,7 @@ require('mason-tool-installer').setup({
         'lua-language-server',
         'marksman',
         'tailwindcss-language-server',
-        'terraform-ls',
+        'tofu-ls',
         'typescript-language-server',
         'yaml-language-server',
     },

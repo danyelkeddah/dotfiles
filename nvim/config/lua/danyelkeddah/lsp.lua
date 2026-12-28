@@ -11,7 +11,7 @@ vim.lsp.enable({
     'lua_ls',
     'marksman',
     'tailwindcss',
-    'terraformls',
+    'tofu_ls',
     'ts_ls',
     'yamlls',
 })

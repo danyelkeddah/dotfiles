@@ -72,3 +72,11 @@ vim.opt.shortmess:append({ W = true, I = true, c = true, C = true }) -- silence 
 vim.opt.exrc = true -- source project-local .nvim.lua (requires :trust per project)
 vim.g.tmux_navigator_disable_when_zoomed = 1 -- C-h/j/k/l stay inside nvim while its tmux pane is zoomed (prefix z)
 vim.g.markdown_recommended_style = 0 -- don't let runtime ftplugin/markdown.vim override tabstop/shiftwidth
+
+-- Always treat *.tf as Terraform (Neovim falls back to TinyFugue `tf` on empty files)
+vim.filetype.add({
+    extension = {
+        tf = 'terraform',
+        tfvars = 'terraform-vars',
+    },
+})

@@ -10,8 +10,8 @@ lint.linters_by_ft = {
     mysql = { 'sqlfluff' },
     plsql = { 'sqlfluff' },
     markdown = { 'markdownlint', 'typos' },
-    terraform = { 'terraform_validate' },
-    tf = { 'terraform_validate' },
+    terraform = { 'tofu' },
+    tf = { 'tofu' },
     gitcommit = { 'typos' },
     text = { 'typos' },
 }
