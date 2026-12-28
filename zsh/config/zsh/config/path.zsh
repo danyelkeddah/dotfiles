@@ -29,7 +29,7 @@ fi
 [ -d "$HOME/.local/share/mise/shims" ] && export PATH=$HOME/.local/share/mise/shims:$PATH
 
 export GOPATH="$HOME/.go"
-[ -d "$GOPATH/bin" ] && export PATH="$PATH:$GOPATH/bin"
+[ -d "$GOPATH/bin" ] && export PATH="$GOPATH/bin:$PATH"
 
 # pnpm — fast Node package manager, stores global binaries under ~/.local/share/pnpm
 export PNPM_HOME="${HOME}/.local/share/pnpm"

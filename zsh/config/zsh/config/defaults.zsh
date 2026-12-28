@@ -10,7 +10,7 @@ esac
 
 export LC_ALL=en_US.UTF-8
 export LANG=en_US.UTF-8
-export MANPAGER="nvim +Man!"
+command -v nvim &>/dev/null && export MANPAGER="nvim +Man!"
 
 # Load theme
 source $ZSH/themes/robbyrussell-simple.zsh-theme
@@ -18,20 +18,13 @@ source $ZSH/themes/robbyrussell-simple.zsh-theme
 ### ---- history config -------------------------------------
 export HISTFILE=$HOME/.zsh_history
 
-# How many commands zsh will load to memory.
+# How many commands zsh will load to memory and save on file.
 export HISTSIZE=10000
-
-# How many commands history will save on file.
 export SAVEHIST=$HISTSIZE
 
-# remove any duplicates in history file
-export HISTDUP=erase
-
-# append commands to history file
+# append and share history live across all zsh sessions
 setopt appendhistory
-
-# share history across all zsh sessions
-setopt appendhistory
+setopt sharehistory
 
 # prevent command from being written to history by adding space before
 setopt hist_ignore_space
@@ -57,18 +50,20 @@ bindkey '^x^e' edit-command-line
 bindkey ' ' magic-space
 
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+# set list-colors to enable filename colorizing
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 # disable sort when completing `git checkout`
 zstyle ':completion:*:git-checkout:*' sort false
 # set descriptions format to enable group support
 # NOTE: don't use escape sequences here, fzf-tab will ignore them
 zstyle ':completion:*:descriptions' format '[%d]'
-# set list-colors to enable filename colorizing
-zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 # force zsh not to show completion menu, which allows fzf-tab to capture the unambiguous prefix
 zstyle ':completion:*' menu no
-# preview directory's content with eza when completing cd
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
+# preview directory's content when completing cd
+if command -v eza &>/dev/null; then
+  zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
+else
+  zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -1a $realpath'
+fi
 # switch group using `<` and `>`
 zstyle ':fzf-tab:*' switch-group '<' '>'
-
