@@ -11,7 +11,11 @@ alias -g NO='>/dev/null'
 alias -g NUL='>/dev/null 2>&1'
 
 # Pipe into jq for JSON pretty-printing (e.g. "curl url JQ" → "curl url | jq")
-command -v jq &>/dev/null && alias -g JQ='| jq'
+if command -v jq &>/dev/null; then
+  alias -g JQ='| jq'
+fi
 
 # Copy output to clipboard via pbcopy (e.g. "pwd C" → "pwd | pbcopy")
-command -v pbcopy &>/dev/null && alias -g C='| pbcopy'
+if command -v pbcopy &>/dev/null; then
+  alias -g C='| pbcopy'
+fi

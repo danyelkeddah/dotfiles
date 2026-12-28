@@ -1,4 +1,4 @@
-if is_macos; then
+if is_macos && command -v brew &>/dev/null; then
   export HOMEBREW_NO_AUTO_UPDATE=1
 
   # Keep Brewfile in sync with interactive `brew install` / `uninstall` / `tap` / `untap`.
