@@ -1,6 +1,5 @@
 vim.pack.add({
     { src = 'https://github.com/catppuccin/nvim', name = 'catppuccin' },
-    -- { src = 'https://github.com/danyelkeddah/merino.nvim', name = 'merino' },
     { src = 'https://github.com/nvim-lua/plenary.nvim' },
     -- { src = 'https://github.com/tpope/vim-repeat' },
     { src = 'https://github.com/christoomey/vim-tmux-navigator' },
@@ -78,7 +77,6 @@ end, {
 })
 
 require('danyelkeddah.plugins.catppuccin')
--- require('danyelkeddah.plugins.merino')
 require('danyelkeddah.plugins.vim-fugitive')
 require('danyelkeddah.plugins.cloak')
 require('danyelkeddah.plugins.grug-far')

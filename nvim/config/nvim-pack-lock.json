@@ -157,7 +157,7 @@
     },
     "vim-go": {
       "rev": "47694979496d4bf2e90ce75d95f1dec3f41cbefb",
-      "src": "http://github.com/fatih/vim-go"
+      "src": "https://github.com/fatih/vim-go"
     },
     "vim-rhubarb": {
       "rev": "5496d7c94581c4c9ad7430357449bb57fc59f501",
