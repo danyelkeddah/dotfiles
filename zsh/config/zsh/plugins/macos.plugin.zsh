@@ -19,13 +19,10 @@ if is_macos; then
 
   alias reloaddns="dscacheutil -flushcache && sudo killall -HUP mDNSResponder"
 
-  [ -x /opt/homebrew/opt/coreutils/libexec/gnubin/ls ] \
-    && alias ll="/opt/homebrew/opt/coreutils/libexec/gnubin/ls -ahlF --color --group-directories-first"
-
   alias dl="cd ~/Downloads"
   alias dt="cd ~/Desktop"
   alias icloud="cd ~/Library/Mobile\ Documents/com\~apple\~CloudDocs"
-  alias oo='cd "$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/second-brain"'
+  alias oo='cd "$HOME/brain"'
 
   # Network & clipboard shortcuts
   alias localip="ipconfig getifaddr en0"

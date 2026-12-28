@@ -39,6 +39,7 @@ lazygit = "latest"
 bat = "latest"
 btop = { version = "latest", os = ["linux"] }   # aqua has linux-only builds; macOS uses brew
 duf = "latest"
+eza = { version = "latest", os = ["linux"] }    # linux-only prebuilt releases; macOS uses brew
 fd = "latest"
 fzf = "latest"
 gum = "latest"
