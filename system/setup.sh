@@ -5,16 +5,22 @@ configure() {
   # one setting that this macOS version refuses must not stop all the others
   set +e
 
-  # ── Power ─────────────────────────────────────────────────────────────────
-  log_info "configuring power settings..."
-  # set standby delay to 24 hours instead of default 1 hour — prevents mac from
-  # sleeping too aggressively when on battery
-  sudo pmset -a standbydelay 86400
-
   # ── Boot ──────────────────────────────────────────────────────────────────
   log_info "configuring boot..."
-  # disable the startup chime — works on both Intel and Apple Silicon
-  sudo nvram StartupMute=%01
+  # disable the startup chime
+  as_root nvram StartupMute=%01
+
+  # ── Keyboard ──────────────────────────────────────────────────────────────
+  log_info "configuring keyboard..."
+  # disable press-and-hold accent picker so holding keys repeats (essential for vim)
+  defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
+
+  # fast key repeat and short delay before repeat starts
+  defaults write NSGlobalDomain KeyRepeat -int 2
+  defaults write NSGlobalDomain InitialKeyRepeat -int 15
+
+  # enable full keyboard navigation (Tab moves focus across all dialog buttons)
+  defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 
   # ── General UI ────────────────────────────────────────────────────────────
   log_info "configuring general UI..."
@@ -23,6 +29,9 @@ configure() {
 
   # speed up window resize animations for cocoa apps — near instant
   defaults write NSGlobalDomain NSWindowResizeTime -float 0.001
+
+  # drag any window from anywhere inside it by holding Ctrl + Cmd + Click
+  defaults write NSGlobalDomain NSWindowShouldDragOnGesture -bool true
 
   # expand the save dialog by default instead of showing the compact version
   defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode  -bool true
@@ -35,7 +44,7 @@ configure() {
   # disable auto-correct — essential when writing code or technical content
   defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
 
-  # disable smart quotes — prevents " from becoming " which breaks code
+  # disable smart quotes — prevents " from becoming “ which breaks code
   defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
 
   # disable smart dashes — prevents -- from becoming — which breaks code
@@ -82,14 +91,6 @@ configure() {
   # save screenshots to desktop by default
   defaults write com.apple.screencapture location -string "${HOME}/Desktop"
 
-  # ── Screensaver ───────────────────────────────────────────────────────────
-  log_info "configuring screensaver..."
-  # require password immediately when screensaver starts or display sleeps
-  defaults write com.apple.screensaver askForPassword -int 1
-
-  # remove the grace period before password is required — enforce immediately
-  defaults write com.apple.screensaver askForPasswordDelay -int 0
-
   # ── Finder ────────────────────────────────────────────────────────────────
   log_info "configuring finder..."
   # disable all finder window and get info animations — feels snappier
@@ -130,7 +131,7 @@ configure() {
   defaults write com.apple.finder FXPreferredSearchScope -string "SCcf"
 
   # disable the warning dialog when changing a file extension
-  defaults write com.apple.finder FFXEnableExtensionChangeWarning -bool false
+  defaults write com.apple.finder FXEnableExtensionChangeWarning -bool false
 
   # disable the warning dialog before emptying the trash
   defaults write com.apple.finder WarnOnEmptyTrash -bool false
@@ -151,11 +152,6 @@ configure() {
 
   # prevent .DS_Store files from being created on USB volumes
   defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
-
-  # ── Network ───────────────────────────────────────────────────────────────
-  log_info "configuring network..."
-  # enable AirDrop over ethernet and on older macs that don't support it by default
-  defaults write com.apple.NetworkBrowser BrowserAllInterfaces -bool true
 
   # ── Dock ──────────────────────────────────────────────────────────────────
   log_info "configuring dock..."
@@ -180,6 +176,9 @@ configure() {
   # automatically hide and show the dock
   defaults write com.apple.dock autohide -bool true
 
+  # hide the "recent applications" section in the dock
+  defaults write com.apple.dock show-recents -bool false
+
   # show only open applications in the dock — no pinned apps clutter
   defaults write com.apple.dock static-only -bool true
 
@@ -197,11 +196,6 @@ configure() {
 
   # don't automatically rearrange spaces based on most recent use
   defaults write com.apple.dock mru-spaces -bool false
-
-  # ── Terminal ──────────────────────────────────────────────────────────────
-  log_info "configuring terminal..."
-  # enable secure keyboard entry in terminal — prevents other apps from reading keystrokes
-  defaults write com.apple.terminal SecureKeyboardEntry -bool true
 
   # ── Time machine ──────────────────────────────────────────────────────────
   log_info "configuring time machine..."
@@ -234,27 +228,19 @@ configure() {
   defaults write com.apple.SoftwareUpdate AutomaticDownload -int 1
 
   # automatically install critical system data files and security updates
-  defaults write com.apple.Software CriticalUpdateInstall -int 1
+  defaults write com.apple.SoftwareUpdate CriticalUpdateInstall -int 1
 
   # automatically install app updates from the app store
-  defaults write com.apple.Software AutoUpdate -bool true
+  defaults write com.apple.commerce AutoUpdate -bool true
 
   # ── Photos ────────────────────────────────────────────────────────────────
   log_info "configuring photos..."
   # prevent photos from launching automatically when iPhone or camera is plugged in
-  defaults write com.apple.ImageCapture NdisableHotPlug -bool true
-
-  # ── Chrome ────────────────────────────────────────────────────────────────
-  log_info "configuring chrome..."
-  # use the system print preview dialog instead of chrome's built-in one
-  defaults write com.google.Chrome DisablePrintPreview -bool true
-
-  # expand the print dialog by default in chrome
-  defaults write com.google.Chrome PMPrintingExpandedStateForPrint2 -bool true
+  defaults -currentHost write com.apple.ImageCapture disableHotPlug -bool true
 
   # ── Apply changes ─────────────────────────────────────────────────────────
   log_info "restarting affected apps..."
-  for app in "Finder" "Dock" "SystemUIServer" "ActivityMonitor"; do
+  for app in "Finder" "Dock" "SystemUIServer" "Activity Monitor"; do
     killall "$app" &>/dev/null || true
   done
 
