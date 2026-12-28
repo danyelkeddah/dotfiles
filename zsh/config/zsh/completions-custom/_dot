@@ -42,8 +42,6 @@ _dot() {
     '--facts:show what dot detected about this machine'
     '--sync-secrets:write secret files from 1Password'
     '--remove-secrets:remove the secret files again'
-    '--brew-dump:dump installed brew packages to the Brewfile'
-    '--brew-cleanup:remove brew packages that are not in the Brewfile'
     '--help:show usage'
   )
 
@@ -82,7 +80,7 @@ _dot() {
         _describe -t functions 'function' functions
       fi
       ;;
-    update|--list|--facts|--help|-h|--brew-dump|--brew-cleanup) ;;   # take no arguments
+    update|--list|--facts|--help|-h) ;;   # take no arguments
     *)                _dot_packages install configure ;;   # `dot install <TAB>` and `dot tmux <TAB>`
   esac
 }

@@ -1,0 +1,1 @@
+# Arch packages installed by `dot packages` (cross-platform dev tools live in mise/config/config.toml)

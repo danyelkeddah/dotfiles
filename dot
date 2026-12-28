@@ -434,8 +434,6 @@ Usage: dot [command] [package...]
   dot --facts              show what dot detected about this machine
   dot --sync-secrets [package...]    write secret files from 1Password
   dot --remove-secrets [package...]  remove them again
-  dot --brew-dump          dump installed brew packages to Brewfile
-  dot --brew-cleanup       remove packages not in Brewfile
   dot --help               this text
 
 EOF
@@ -523,16 +521,6 @@ case "$cmd" in
     ;;
   --remove-secrets)
     run_fn remove_secrets $(selected_packages "$@")
-    ;;
-  --brew-dump)
-    log_info "dumping brew state to Brewfile..."
-    brew bundle dump --force --file="$DOTS/packages/config/Brewfile"
-    log_ok "Brewfile updated at $DOTS/packages/config/Brewfile"
-    ;;
-  --brew-cleanup)
-    log_info "removing packages not in Brewfile..."
-    brew bundle cleanup --force --file="$DOTS/packages/config/Brewfile"
-    log_ok "cleanup done"
     ;;
   -*)
     log_err "unknown option: $cmd (see: dot --help)"

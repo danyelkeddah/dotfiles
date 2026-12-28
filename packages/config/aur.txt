@@ -1,0 +1,1 @@
+# Arch AUR packages installed via yay by `dot packages`
